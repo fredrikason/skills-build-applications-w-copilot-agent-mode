@@ -33,10 +33,13 @@ Record your plan here before editing code.
 - Presentation tier decision:
 - Logic tier decision:
 - Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep React routing and view components thin in `octofit-tracker/frontend/src`; use the shared API client for `/api` requests and the existing four capability pages for loading, empty, success, and accessible error states.
+- Logic tier decision: Keep Express routes limited to HTTP transport and validation at the route boundary, with Mongoose operations and response shaping in `octofit-tracker/backend/src/services/octofitService.ts`. Never expose Mongo cast failures as 500 responses.
+- Data tier decision: Define required, typed Mongoose fields for User, Team, Activity, and Workout in the model files; seed stable demo data idempotently in `src/scripts/seed.ts` while preserving unrelated application records.
+- Activity tracking approach: Validate `userId`, `teamId`, activity type, and minutes before writing; verify both references exist, return a 4xx for malformed or missing IDs, then compute positive points and set `occurredAt` when creating the activity.
+- Team management approach: Validate that a team name is present and that its optional mascot and members use the existing Team schema; add no authentication or unrelated team fields.
+- Leaderboard approach: Aggregate `Activity.points` by team, return teams ordered by descending total points, and assign 1-based ranks in stable response order.
+- Workout suggestions approach: Find the user by the decoded email parameter, infer the recommendation focus from their fitness goal or recent activity, then rank matching seeded workouts first and include a reason tied to that evidence. Return a deliberate 4xx when the user is unknown.
 
 ## Test plan
 
